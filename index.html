@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Deutsch Wörter</title>
+<style>
+  :root {
+    --bg: #0e0e14;
+    --card: #1a1a26;
+    --card2: #22223a;
+    --accent: #7c6fff;
+    --accent2: #ff6b9d;
+    --text: #f0f0ff;
+    --muted: #8888aa;
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: -apple-system, 'Helvetica Neue', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--bg);
+    padding: 18px 16px 12px;
+    border-bottom: 1px solid #ffffff08;
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .app-title {
+    font-size: 22px;
+    font-weight: 800;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .fav-toggle {
+    padding: 8px 16px;
+    border-radius: 20px;
+    border: 1.5px solid var(--card2);
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s;
+  }
+  .fav-toggle.active { background: #ff6b9d22; border-color: var(--accent2); color: var(--accent2); }
+
+  /* SEARCH */
+  .search-wrap { position: relative; }
+  .search-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); font-size: 15px; opacity: .45; }
+  #search {
+    width: 100%;
+    padding: 12px 16px 12px 38px;
+    background: var(--card);
+    border: 1.5px solid transparent;
+    border-radius: 13px;
+    color: var(--text);
+    font-size: 16px;
+    outline: none;
+    transition: border-color .2s;
+    -webkit-appearance: none;
+  }
+  #search:focus { border-color: var(--accent); }
+  #search::placeholder { color: var(--muted); }
+
+  /* TABS — categories */
+  .tabs {
+    display: flex;
+    gap: 7px;
+    padding: 10px 16px 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex-shrink: 0;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1.5px solid var(--card2);
+    background: transparent;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s;
+    white-space: nowrap;
+  }
+  .tab.active { background: var(--accent); border-color: var(--accent); color: white; }
+
+  /* CONTENT */
+  #app { padding: 10px 16px 40px; }
+
+  /* ALPHABET LETTER */
+  .alpha-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 14px 4px 6px;
+  }
+
+  /* WORD CARD */
+  .word-card {
+    background: var(--card);
+    border-radius: 13px;
+    padding: 13px 14px;
+    margin-bottom: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 1.5px solid transparent;
+    transition: border-color .15s;
+  }
+  .word-card.fav { border-color: #ff6b9d55; }
+
+  .word-left { flex: 1; }
+  .word-de { font-size: 16px; font-weight: 700; }
+  .word-ru { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .word-cat { font-size: 11px; color: var(--accent); margin-top: 3px; opacity: .7; }
+
+  .fav-btn {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    border: none;
+    background: transparent;
+    font-size: 20px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform .1s;
+  }
+  .fav-btn:active { transform: scale(0.82); }
+
+  /* CATEGORY HEADER inside word list */
+  .cat-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 16px 0 10px;
+  }
+  .back-btn {
+    width: 38px; height: 38px;
+    border-radius: 11px;
+    background: var(--card);
+    border: none;
+    color: var(--text);
+    font-size: 17px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .cat-header h2 { font-size: 20px; font-weight: 800; }
+
+  /* CATEGORY GRID */
+  .cat-grid { display: flex; flex-direction: column; gap: 9px; }
+  .cat-card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    cursor: pointer;
+    transition: transform .12s;
+  }
+  .cat-card:active { transform: scale(0.97); }
+  .cat-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .cat-info { flex: 1; }
+  .cat-name { font-size: 16px; font-weight: 700; }
+  .cat-count { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .cat-arrow { color: var(--muted); font-size: 16px; }
+
+  /* EMPTY */
+  .empty { text-align: center; padding: 50px 20px; color: var(--muted); font-size: 16px; }
+  .empty .icon { font-size: 44px; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="app-title">🇩🇪 Deutsch Wörter</div>
+    <button class="fav-toggle" id="favToggle" onclick="toggleFavView()">❤️ Избранное</button>
+  </div>
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input id="search" placeholder="Поиск..." autocomplete="off" autocorrect="off" spellcheck="false" />
+  </div>
+  <div class="tabs" id="tabs"></div>
+</div>
+
+<div id="app"></div>
+
+<script>
+// ════════════════════════════
+//  DATA
+// ════════════════════════════
+const CATS = {
+  "Животные":       { icon: "🐾", color: "#ff9f43" },
+  "Одежда":         { icon: "👔", color: "#a29bfe" },
+  "Еда":            { icon: "🍔", color: "#fd79a8" },
+  "Напитки":        { icon: "🥤", color: "#74b9ff" },
+  "Транспорт":      { icon: "🚗", color: "#55efc4" },
+  "Дом":            { icon: "🏠", color: "#fdcb6e" },
+  "Мебель":         { icon: "🛋️", color: "#e17055" },
+  "Работа":         { icon: "💼", color: "#6c5ce7" },
+  "Учёба":          { icon: "📚", color: "#00cec9" },
+  "Природа":        { icon: "🌿", color: "#00b894" },
+  "Город":          { icon: "🏙️", color: "#b2bec3" },
+  "Тело":           { icon: "🧍", color: "#fd79a8" },
+  "Эмоции":         { icon: "😊", color: "#fdcb6e" },
+  "Глаголы":        { icon: "🏃", color: "#a29bfe" },
+  "Прилагательные": { icon: "✨", color: "#55efc4" },
+  "Цифры":          { icon: "🔢", color: "#74b9ff" },
+  "Цвета":          { icon: "🎨", color: "#e17055" },
+  "Время":          { icon: "⏰", color: "#6c5ce7" },
+  "Погода":         { icon: "🌦️", color: "#00cec9" },
+};
+
+const WORDS = [
+  // Животные
+  { de:"der Affe",         ru:"обезьяна",         cat:"Животные" },
+  { de:"die Ameise",       ru:"муравей",           cat:"Животные" },
+  { de:"der Bär",          ru:"медведь",           cat:"Животные" },
+  { de:"die Biene",        ru:"пчела",             cat:"Животные" },
+  { de:"der Delfin",       ru:"дельфин",           cat:"Животные" },
+  { de:"die Eidechse",     ru:"ящерица",           cat:"Животные" },
+  { de:"die Ente",         ru:"утка",              cat:"Животные" },
+  { de:"der Frosch",       ru:"лягушка",           cat:"Животные" },
+  { de:"der Fuchs",        ru:"лиса",              cat:"Животные" },
+  { de:"die Gans",         ru:"гусь",              cat:"Животные" },
+  { de:"die Giraffe",      ru:"жираф",             cat:"Животные" },
+  { de:"der Gorilla",      ru:"горилла",           cat:"Животные" },
+  { de:"der Hahn",         ru:"петух",             cat:"Животные" },
+  { de:"der Hamster",      ru:"хомяк",             cat:"Животные" },
+  { de:"der Hase",         ru:"заяц",              cat:"Животные" },
+  { de:"der Hai",          ru:"акула",             cat:"Животные" },
+  { de:"der Hirsch",       ru:"олень (самец)",     cat:"Животные" },
+  { de:"das Huhn",         ru:"курица",            cat:"Животные" },
+  { de:"der Hund",         ru:"собака",            cat:"Животные" },
+  { de:"der Igel",         ru:"ёж",                cat:"Животные" },
+  { de:"der Käfer",        ru:"жук",               cat:"Животные" },
+  { de:"die Katze",        ru:"кошка",             cat:"Животные" },
+  { de:"der Koala",        ru:"коала",             cat:"Животные" },
+  { de:"die Krabbe",       ru:"краб",              cat:"Животные" },
+  { de:"das Krokodil",     ru:"крокодил",          cat:"Животные" },
+  { de:"der Löwe",         ru:"лев",               cat:"Животные" },
+  { de:"die Möwe",         ru:"чайка",             cat:"Животные" },
+  { de:"die Maus",         ru:"мышь",              cat:"Животные" },
+  { de:"die Mücke",        ru:"комар",             cat:"Животные" },
+  { de:"der Panda",        ru:"панда",             cat:"Животные" },
+  { de:"das Pferd",        ru:"лошадь",            cat:"Животные" },
+  { de:"die Ratte",        ru:"крыса",             cat:"Животные" },
+  { de:"das Reh",          ru:"олень",             cat:"Животные" },
+  { de:"die Schlange",     ru:"змея",              cat:"Животные" },
+  { de:"das Schaf",        ru:"овца",              cat:"Животные" },
+  { de:"der Schmetterling",ru:"бабочка",           cat:"Животные" },
+  { de:"der Schwan",       ru:"лебедь",            cat:"Животные" },
+  { de:"das Schwein",      ru:"свинья",            cat:"Животные" },
+  { de:"die Schildkröte",  ru:"черепаха",          cat:"Животные" },
+  { de:"die Spinne",       ru:"паук",              cat:"Животные" },
+  { de:"der Tiger",        ru:"тигр",              cat:"Животные" },
+  { de:"der Vogel",        ru:"птица",             cat:"Животные" },
+  { de:"der Wal",          ru:"кит",               cat:"Животные" },
+  { de:"der Wolf",         ru:"волк",              cat:"Животные" },
+  { de:"das Zebra",        ru:"зебра",             cat:"Животные" },
+  { de:"die Ziege",        ru:"коза",              cat:"Животные" },
+  { de:"der Fisch",        ru:"рыба",              cat:"Животные" },
+  { de:"die Fliege",       ru:"муха",              cat:"Животные" },
+  { de:"der Elefant",      ru:"слон",              cat:"Животные" },
+  { de:"die Kuh",          ru:"корова",            cat:"Животные" },
+  // Одежда
+  { de:"die Bluse",        ru:"блузка",            cat:"Одежда" },
+  { de:"die Brille",       ru:"очки",              cat:"Одежда" },
+  { de:"der Gürtel",       ru:"ремень",            cat:"Одежда" },
+  { de:"die Handschuhe",   ru:"перчатки",          cat:"Одежда" },
+  { de:"das Hemd",         ru:"рубашка",           cat:"Одежда" },
+  { de:"die Hose",         ru:"штаны",             cat:"Одежда" },
+  { de:"die Jacke",        ru:"куртка",            cat:"Одежда" },
+  { de:"das Kleid",        ru:"платье",            cat:"Одежда" },
+  { de:"die Krawatte",     ru:"галстук",           cat:"Одежда" },
+  { de:"der Mantel",       ru:"пальто",            cat:"Одежда" },
+  { de:"die Mütze",        ru:"шапка",             cat:"Одежда" },
+  { de:"der Pullover",     ru:"свитер",            cat:"Одежда" },
+  { de:"der Pyjama",       ru:"пижама",            cat:"Одежда" },
+  { de:"der Rock",         ru:"юбка",              cat:"Одежда" },
+  { de:"der Schal",        ru:"шарф",              cat:"Одежда" },
+  { de:"der Schuh",        ru:"ботинок",           cat:"Одежда" },
+  { de:"die Socke",        ru:"носок",             cat:"Одежда" },
+  { de:"der Stiefel",      ru:"сапог",             cat:"Одежда" },
+  { de:"das T-Shirt",      ru:"футболка",          cat:"Одежда" },
+  { de:"die Unterwäsche",  ru:"нижнее бельё",      cat:"Одежда" },
+  // Еда
+  { de:"der Apfel",        ru:"яблоко",            cat:"Еда" },
+  { de:"die Banane",       ru:"банан",             cat:"Еда" },
+  { de:"das Brot",         ru:"хлеб",              cat:"Еда" },
+  { de:"die Butter",       ru:"масло",             cat:"Еда" },
+  { de:"das Ei",           ru:"яйцо",              cat:"Еда" },
+  { de:"die Erdbeere",     ru:"клубника",          cat:"Еда" },
+  { de:"das Eis",          ru:"мороженое",         cat:"Еда" },
+  { de:"das Fleisch",      ru:"мясо",              cat:"Еда" },
+  { de:"die Gurke",        ru:"огурец",            cat:"Еда" },
+  { de:"das Hähnchen",     ru:"куриное мясо",      cat:"Еда" },
+  { de:"der Käse",         ru:"сыр",               cat:"Еда" },
+  { de:"der Kuchen",       ru:"пирог / торт",      cat:"Еда" },
+  { de:"die Kartoffel",    ru:"картофель",         cat:"Еда" },
+  { de:"die Karotte",      ru:"морковь",           cat:"Еда" },
+  { de:"die Marmelade",    ru:"джем",              cat:"Еда" },
+  { de:"die Milch",        ru:"молоко",            cat:"Еда" },
+  { de:"das Müsli",        ru:"мюсли",             cat:"Еда" },
+  { de:"die Nudeln",       ru:"макароны",          cat:"Еда" },
+  { de:"die Orange",       ru:"апельсин",          cat:"Еда" },
+  { de:"der Reis",         ru:"рис",               cat:"Еда" },
+  { de:"der Salat",        ru:"салат",             cat:"Еда" },
+  { de:"die Suppe",        ru:"суп",               cat:"Еда" },
+  { de:"die Tomate",       ru:"помидор",           cat:"Еда" },
+  { de:"die Wurst",        ru:"колбаса",           cat:"Еда" },
+  // Напитки
+  { de:"das Bier",         ru:"пиво",              cat:"Напитки" },
+  { de:"der Kakao",        ru:"какао",             cat:"Напитки" },
+  { de:"der Kaffee",       ru:"кофе",              cat:"Напитки" },
+  { de:"der Cocktail",     ru:"коктейль",          cat:"Напитки" },
+  { de:"die Limonade",     ru:"лимонад",           cat:"Напитки" },
+  { de:"die Milch",        ru:"молоко",            cat:"Напитки" },
+  { de:"das Mineralwasser",ru:"минеральная вода",  cat:"Напитки" },
+  { de:"der Saft",         ru:"сок",               cat:"Напитки" },
+  { de:"der Smoothie",     ru:"смузи",             cat:"Напитки" },
+  { de:"der Tee",          ru:"чай",               cat:"Напитки" },
+  { de:"das Wasser",       ru:"вода",              cat:"Напитки" },
+  { de:"der Wein",         ru:"вино",              cat:"Напитки" },
+  // Транспорт
+  { de:"das Auto",         ru:"машина",            cat:"Транспорт" },
+  { de:"der Aufzug",       ru:"лифт",              cat:"Транспорт" },
+  { de:"der Bus",          ru:"автобус",           cat:"Транспорт" },
+  { de:"das Fahrrad",      ru:"велосипед",         cat:"Транспорт" },
+  { de:"das Flugzeug",     ru:"самолёт",           cat:"Транспорт" },
+  { de:"der Hubschrauber", ru:"вертолёт",          cat:"Транспорт" },
+  { de:"der LKW",          ru:"грузовик",          cat:"Транспорт" },
+  { de:"das Motorrad",     ru:"мотоцикл",          cat:"Транспорт" },
+  { de:"der Roller",       ru:"самокат / скутер",  cat:"Транспорт" },
+  { de:"das Schiff",       ru:"корабль",           cat:"Транспорт" },
+  { de:"die Straßenbahn",  ru:"трамвай",           cat:"Транспорт" },
+  { de:"das Taxi",         ru:"такси",             cat:"Транспорт" },
+  { de:"die U-Bahn",       ru:"метро",             cat:"Транспорт" },
+  { de:"der Zug",          ru:"поезд",             cat:"Транспорт" },
+  // Дом
+  { de:"der Balkon",       ru:"балкон",            cat:"Дом" },
+  { de:"das Badezimmer",   ru:"ванная",            cat:"Дом" },
+  { de:"der Boden",        ru:"пол",               cat:"Дом" },
+  { de:"der Dachboden",    ru:"чердак",            cat:"Дом" },
+  { de:"die Decke",        ru:"потолок",           cat:"Дом" },
+  { de:"das Fenster",      ru:"окно",              cat:"Дом" },
+  { de:"die Garage",       ru:"гараж",             cat:"Дом" },
+  { de:"der Garten",       ru:"сад",               cat:"Дом" },
+  { de:"das Haus",         ru:"дом",               cat:"Дом" },
+  { de:"der Keller",       ru:"подвал",            cat:"Дом" },
+  { de:"die Küche",        ru:"кухня",             cat:"Дом" },
+  { de:"das Schlafzimmer", ru:"спальня",           cat:"Дом" },
+  { de:"die Treppe",       ru:"лестница",          cat:"Дом" },
+  { de:"die Tür",          ru:"дверь",             cat:"Дом" },
+  { de:"die Wand",         ru:"стена",             cat:"Дом" },
+  { de:"das Wohnzimmer",   ru:"гостиная",          cat:"Дом" },
+  { de:"das Zimmer",       ru:"комната",           cat:"Дом" },
+  // Мебель
+  { de:"die Badewanne",    ru:"ванна",             cat:"Мебель" },
+  { de:"das Bett",         ru:"кровать",           cat:"Мебель" },
+  { de:"die Dusche",       ru:"душ",               cat:"Мебель" },
+  { de:"der Herd",         ru:"плита",             cat:"Мебель" },
+  { de:"der Kühlschrank",  ru:"холодильник",       cat:"Мебель" },
+  { de:"die Kommode",      ru:"комод",             cat:"Мебель" },
+  { de:"die Lampe",        ru:"лампа",             cat:"Мебель" },
+  { de:"das Regal",        ru:"полка",             cat:"Мебель" },
+  { de:"der Spiegel",      ru:"зеркало",           cat:"Мебель" },
+  { de:"das Sofa",         ru:"диван",             cat:"Мебель" },
+  { de:"der Stuhl",        ru:"стул",              cat:"Мебель" },
+  { de:"der Teppich",      ru:"ковёр",             cat:"Мебель" },
+  { de:"der Tisch",        ru:"стол",              cat:"Мебель" },
+  { de:"der Schrank",      ru:"шкаф",              cat:"Мебель" },
+  { de:"das Waschbecken",  ru:"раковина",          cat:"Мебель" },
+  // Работа
+  { de:"die Arbeit",       ru:"работа",            cat:"Работа" },
+  { de:"die Aufgabe",      ru:"задача",            cat:"Работа" },
+  { de:"die Besprechung",  ru:"совещание",         cat:"Работа" },
+  { de:"die Bewerbung",    ru:"заявление о работе",cat:"Работа" },
+  { de:"das Büro",         ru:"офис",              cat:"Работа" },
+  { de:"der Chef",         ru:"начальник",         cat:"Работа" },
+  { de:"das Gehalt",       ru:"зарплата",          cat:"Работа" },
+  { de:"der Kollege",      ru:"коллега",           cat:"Работа" },
+  { de:"die Kündigung",    ru:"увольнение",        cat:"Работа" },
+  { de:"die Pause",        ru:"перерыв",           cat:"Работа" },
+  { de:"das Projekt",      ru:"проект",            cat:"Работа" },
+  { de:"die Überstunden",  ru:"сверхурочные",      cat:"Работа" },
+  { de:"der Urlaub",       ru:"отпуск",            cat:"Работа" },
+  { de:"der Vertrag",      ru:"договор",           cat:"Работа" },
+  // Учёба
+  { de:"das Buch",         ru:"книга",             cat:"Учёба" },
+  { de:"die Hausaufgabe",  ru:"домашнее задание",  cat:"Учёба" },
+  { de:"das Heft",         ru:"тетрадь",           cat:"Учёба" },
+  { de:"der Lehrer",       ru:"учитель",           cat:"Учёба" },
+  { de:"die Note",         ru:"оценка",            cat:"Учёба" },
+  { de:"die Prüfung",      ru:"экзамен",           cat:"Учёба" },
+  { de:"der Rucksack",     ru:"рюкзак",            cat:"Учёба" },
+  { de:"die Schule",       ru:"школа",             cat:"Учёба" },
+  { de:"der Schüler",      ru:"ученик",            cat:"Учёба" },
+  { de:"der Stift",        ru:"ручка / карандаш",  cat:"Учёба" },
+  { de:"der Student",      ru:"студент",           cat:"Учёба" },
+  { de:"die Tafel",        ru:"доска",             cat:"Учёба" },
+  { de:"die Universität",  ru:"университет",       cat:"Учёба" },
+  { de:"das Wörterbuch",   ru:"словарь",           cat:"Учёба" },
+  // Природа
+  { de:"der Baum",         ru:"дерево",            cat:"Природа" },
+  { de:"der Berg",         ru:"гора",              cat:"Природа" },
+  { de:"der Fluss",        ru:"река",              cat:"Природа" },
+  { de:"der Mond",         ru:"луна",              cat:"Природа" },
+  { de:"das Meer",         ru:"море",              cat:"Природа" },
+  { de:"der Ozean",        ru:"океан",             cat:"Природа" },
+  { de:"der Regen",        ru:"дождь",             cat:"Природа" },
+  { de:"der Schnee",       ru:"снег",              cat:"Природа" },
+  { de:"der See",          ru:"озеро",             cat:"Природа" },
+  { de:"der Stern",        ru:"звезда",            cat:"Природа" },
+  { de:"der Strand",       ru:"пляж",              cat:"Природа" },
+  { de:"die Sonne",        ru:"солнце",            cat:"Природа" },
+  { de:"das Tal",          ru:"долина",            cat:"Природа" },
+  { de:"die Wiese",        ru:"луг",               cat:"Природа" },
+  { de:"die Wolke",        ru:"облако",            cat:"Природа" },
+  { de:"der Wald",         ru:"лес",               cat:"Природа" },
+  { de:"die Wüste",        ru:"пустыня",           cat:"Природа" },
+  // Город
+  { de:"die Apotheke",     ru:"аптека",            cat:"Город" },
+  { de:"der Bahnhof",      ru:"вокзал",            cat:"Город" },
+  { de:"die Bank",         ru:"банк",              cat:"Город" },
+  { de:"das Café",         ru:"кафе",              cat:"Город" },
+  { de:"der Flughafen",    ru:"аэропорт",          cat:"Город" },
+  { de:"das Geschäft",     ru:"магазин",           cat:"Город" },
+  { de:"das Hotel",        ru:"гостиница",         cat:"Город" },
+  { de:"die Kirche",       ru:"церковь",           cat:"Город" },
+  { de:"das Krankenhaus",  ru:"больница",          cat:"Город" },
+  { de:"das Museum",       ru:"музей",             cat:"Город" },
+  { de:"der Park",         ru:"парк",              cat:"Город" },
+  { de:"die Polizei",      ru:"полиция",           cat:"Город" },
+  { de:"die Post",         ru:"почта",             cat:"Город" },
+  { de:"das Restaurant",   ru:"ресторан",          cat:"Город" },
+  { de:"die Straße",       ru:"улица",             cat:"Город" },
+  { de:"der Supermarkt",   ru:"супермаркет",       cat:"Город" },
+  // Тело
+  { de:"das Auge",         ru:"глаз",              cat:"Тело" },
+  { de:"der Arm",          ru:"рука",              cat:"Тело" },
+  { de:"der Bauch",        ru:"живот",             cat:"Тело" },
+  { de:"das Bein",         ru:"нога",              cat:"Тело" },
+  { de:"der Finger",       ru:"палец",             cat:"Тело" },
+  { de:"der Fuß",          ru:"стопа",             cat:"Тело" },
+  { de:"die Hand",         ru:"рука (кисть)",      cat:"Тело" },
+  { de:"das Herz",         ru:"сердце",            cat:"Тело" },
+  { de:"der Hals",         ru:"шея",               cat:"Тело" },
+  { de:"der Kopf",         ru:"голова",            cat:"Тело" },
+  { de:"das Knie",         ru:"колено",            cat:"Тело" },
+  { de:"der Mund",         ru:"рот",               cat:"Тело" },
+  { de:"die Nase",         ru:"нос",               cat:"Тело" },
+  { de:"das Ohr",          ru:"ухо",               cat:"Тело" },
+  { de:"der Rücken",       ru:"спина",             cat:"Тело" },
+  { de:"die Schulter",     ru:"плечо",             cat:"Тело" },
+  { de:"der Zahn",         ru:"зуб",               cat:"Тело" },
+  { de:"die Zunge",        ru:"язык",              cat:"Тело" },
+  // Эмоции
+  { de:"die Angst",        ru:"страх",             cat:"Эмоции" },
+  { de:"der Ekel",         ru:"отвращение",        cat:"Эмоции" },
+  { de:"die Eifersucht",   ru:"ревность",          cat:"Эмоции" },
+  { de:"die Einsamkeit",   ru:"одиночество",       cat:"Эмоции" },
+  { de:"die Freude",       ru:"радость",           cat:"Эмоции" },
+  { de:"das Glück",        ru:"счастье",           cat:"Эмоции" },
+  { de:"der Hass",         ru:"ненависть",         cat:"Эмоции" },
+  { de:"die Hoffnung",     ru:"надежда",           cat:"Эмоции" },
+  { de:"die Liebe",        ru:"любовь",            cat:"Эмоции" },
+  { de:"die Scham",        ru:"стыд",              cat:"Эмоции" },
+  { de:"die Trauer",       ru:"грусть",            cat:"Эмоции" },
+  { de:"die Überraschung", ru:"удивление",         cat:"Эмоции" },
+  { de:"die Wut",          ru:"злость",            cat:"Эмоции" },
+  // Глаголы
+  { de:"arbeiten",         ru:"работать",          cat:"Глаголы" },
+  { de:"essen",            ru:"есть",              cat:"Глаголы" },
+  { de:"fahren",           ru:"ехать",             cat:"Глаголы" },
+  { de:"fliegen",          ru:"летать",            cat:"Глаголы" },
+  { de:"gehen",            ru:"идти",              cat:"Глаголы" },
+  { de:"helfen",           ru:"помогать",          cat:"Глаголы" },
+  { de:"hören",            ru:"слышать / слушать", cat:"Глаголы" },
+  { de:"kaufen",           ru:"покупать",          cat:"Глаголы" },
+  { de:"kochen",           ru:"готовить",          cat:"Глаголы" },
+  { de:"laufen",           ru:"бежать / ходить",   cat:"Глаголы" },
+  { de:"lernen",           ru:"учить",             cat:"Глаголы" },
+  { de:"lesen",            ru:"читать",            cat:"Глаголы" },
+  { de:"schlafen",         ru:"спать",             cat:"Глаголы" },
+  { de:"schreiben",        ru:"писать",            cat:"Глаголы" },
+  { de:"schwimmen",        ru:"плавать",           cat:"Глаголы" },
+  { de:"sehen",            ru:"видеть",            cat:"Глаголы" },
+  { de:"spielen",          ru:"играть",            cat:"Глаголы" },
+  { de:"sprechen",         ru:"говорить",          cat:"Глаголы" },
+  { de:"trinken",          ru:"пить",              cat:"Глаголы" },
+  { de:"wissen",           ru:"знать",             cat:"Глаголы" },
+  // Прилагательные
+  { de:"alt",              ru:"старый",            cat:"Прилагательные" },
+  { de:"billig",           ru:"дешёвый",           cat:"Прилагательные" },
+  { de:"glücklich",        ru:"счастливый",        cat:"Прилагательные" },
+  { de:"groß",             ru:"большой",           cat:"Прилагательные" },
+  { de:"gut",              ru:"хороший",           cat:"Прилагательные" },
+  { de:"hässlich",         ru:"некрасивый",        cat:"Прилагательные" },
+  { de:"kalt",             ru:"холодный",          cat:"Прилагательные" },
+  { de:"klein",            ru:"маленький",         cat:"Прилагательные" },
+  { de:"langsam",          ru:"медленный",         cat:"Прилагательные" },
+  { de:"laut",             ru:"громкий",           cat:"Прилагательные" },
+  { de:"leise",            ru:"тихий",             cat:"Прилагательные" },
+  { de:"müde",             ru:"усталый",           cat:"Прилагательные" },
+  { de:"neu",              ru:"новый",             cat:"Прилагательные" },
+  { de:"schlecht",         ru:"плохой",            cat:"Прилагательные" },
+  { de:"schön",            ru:"красивый",          cat:"Прилагательные" },
+  { de:"schnell",          ru:"быстрый",           cat:"Прилагательные" },
+  { de:"schwach",          ru:"слабый",            cat:"Прилагательные" },
+  { de:"stark",            ru:"сильный",           cat:"Прилагательные" },
+  { de:"teuer",            ru:"дорогой",           cat:"Прилагательные" },
+  { de:"warm",             ru:"тёплый",            cat:"Прилагательные" },
+  // Цифры
+  { de:"acht",             ru:"восемь",            cat:"Цифры" },
+  { de:"drei",             ru:"три",               cat:"Цифры" },
+  { de:"dreißig",          ru:"тридцать",          cat:"Цифры" },
+  { de:"eins",             ru:"один",              cat:"Цифры" },
+  { de:"fünf",             ru:"пять",              cat:"Цифры" },
+  { de:"hundert",          ru:"сто",               cat:"Цифры" },
+  { de:"neun",             ru:"девять",            cat:"Цифры" },
+  { de:"sechs",            ru:"шесть",             cat:"Цифры" },
+  { de:"sieben",           ru:"семь",              cat:"Цифры" },
+  { de:"tausend",          ru:"тысяча",            cat:"Цифры" },
+  { de:"vier",             ru:"четыре",            cat:"Цифры" },
+  { de:"zehn",             ru:"десять",            cat:"Цифры" },
+  { de:"zwei",             ru:"два",               cat:"Цифры" },
+  { de:"zwanzig",          ru:"двадцать",          cat:"Цифры" },
+  // Цвета
+  { de:"blau",             ru:"синий",             cat:"Цвета" },
+  { de:"braun",            ru:"коричневый",        cat:"Цвета" },
+  { de:"gold",             ru:"золотой",           cat:"Цвета" },
+  { de:"grau",             ru:"серый",             cat:"Цвета" },
+  { de:"grün",             ru:"зелёный",           cat:"Цвета" },
+  { de:"gelb",             ru:"жёлтый",            cat:"Цвета" },
+  { de:"lila",             ru:"фиолетовый",        cat:"Цвета" },
+  { de:"orange",           ru:"оранжевый",         cat:"Цвета" },
+  { de:"rosa",             ru:"розовый",           cat:"Цвета" },
+  { de:"rot",              ru:"красный",           cat:"Цвета" },
+  { de:"schwarz",          ru:"чёрный",            cat:"Цвета" },
+  { de:"silber",           ru:"серебряный",        cat:"Цвета" },
+  { de:"weiß",             ru:"белый",             cat:"Цвета" },
+  // Время
+  { de:"früher",           ru:"раньше",            cat:"Время" },
+  { de:"gestern",          ru:"вчера",             cat:"Время" },
+  { de:"heute",            ru:"сегодня",           cat:"Время" },
+  { de:"immer",            ru:"всегда",            cat:"Время" },
+  { de:"jetzt",            ru:"сейчас",            cat:"Время" },
+  { de:"der Monat",        ru:"месяц",             cat:"Время" },
+  { de:"die Minute",       ru:"минута",            cat:"Время" },
+  { de:"morgen",           ru:"завтра",            cat:"Время" },
+  { de:"nie",              ru:"никогда",           cat:"Время" },
+  { de:"oft",              ru:"часто",             cat:"Время" },
+  { de:"selten",           ru:"редко",             cat:"Время" },
+  { de:"später",           ru:"позже",             cat:"Время" },
+  { de:"die Stunde",       ru:"час",               cat:"Время" },
+  { de:"der Tag",          ru:"день",              cat:"Время" },
+  { de:"die Woche",        ru:"неделя",            cat:"Время" },
+  { de:"das Jahr",         ru:"год",               cat:"Время" },
+  // Погода
+  { de:"bewölkt",          ru:"облачно",           cat:"Погода" },
+  { de:"der Blitz",        ru:"молния",            cat:"Погода" },
+  { de:"der Donner",       ru:"гром",              cat:"Погода" },
+  { de:"der Frost",        ru:"мороз",             cat:"Погода" },
+  { de:"das Gewitter",     ru:"гроза",             cat:"Погода" },
+  { de:"heiß",             ru:"жарко",             cat:"Погода" },
+  { de:"kalt",             ru:"холодно",           cat:"Погода" },
+  { de:"der Nebel",        ru:"туман",             cat:"Погода" },
+  { de:"der Regen",        ru:"дождь",             cat:"Погода" },
+  { de:"der Schnee",       ru:"снег",              cat:"Погода" },
+  { de:"die Sonne",        ru:"солнце",            cat:"Погода" },
+  { de:"der Sturm",        ru:"шторм",             cat:"Погода" },
+  { de:"warm",             ru:"тепло",             cat:"Погода" },
+  { de:"der Wind",         ru:"ветер",             cat:"Погода" },
+];
+
+// ════════════════════════════
+//  STATE
+// ════════════════════════════
+let favorites = {};
+try { favorites = JSON.parse(localStorage.getItem('dw_fav') || '{}'); } catch(e){}
+
+let currentMode = 'categories'; // 'categories' | 'words' | 'all' | 'favs'
+let currentCat  = null;
+let showingFavs = false;
+
+function wkey(de, cat) { return cat + '::' + de; }
+function saveFavs() { try { localStorage.setItem('dw_fav', JSON.stringify(favorites)); } catch(e){} }
+
+// ════════════════════════════
+//  BUILD TABS
+// ════════════════════════════
+function buildTabs() {
+  const tabs = document.getElementById('tabs');
+  const cats = ['Все', ...Object.keys(CATS)];
+  tabs.innerHTML = cats.map((c, i) =>
+    `<button class="tab ${i===0?'active':''}" onclick="selectTab('${c}',this)">${i===0 ? '📖 Все' : CATS[c].icon + ' ' + c}</button>`
+  ).join('');
+}
+
+// ════════════════════════════
+//  RENDER
+// ════════════════════════════
+const app = document.getElementById('app');
+
+function sortWords(arr) {
+  return [...arr].sort((a, b) => {
+    const ca = a.de.replace(/^(der |die |das )/, '').toLowerCase();
+    const cb = b.de.replace(/^(der |die |das )/, '').toLowerCase();
+    return ca.localeCompare(cb, 'de');
+  });
+}
+
+function renderWordList(words, showCat = false) {
+  const sorted = sortWords(words);
+  let html = '';
+  let lastLetter = '';
+
+  sorted.forEach(w => {
+    const letter = w.de.replace(/^(der |die |das )/, '').charAt(0).toUpperCase();
+    if (letter !== lastLetter) {
+      html += `<div class="alpha-label">${letter}</div>`;
+      lastLetter = letter;
+    }
+    const key = wkey(w.de, w.cat);
+    const isFav = !!favorites[key];
+    html += `
+      <div class="word-card ${isFav ? 'fav' : ''}">
+        <div class="word-left">
+          <div class="word-de">${w.de}</div>
+          <div class="word-ru">${w.ru}</div>
+          ${showCat ? `<div class="word-cat">${CATS[w.cat]?.icon || ''} ${w.cat}</div>` : ''}
+        </div>
+        <button class="fav-btn" onclick="toggleFav('${w.de.replace(/'/g,"\\'")}','${w.cat}',this)">${isFav ? '❤️' : '🤍'}</button>
+      </div>`;
+  });
+
+  if (!html) html = '<div class="empty"><div class="icon">🔍</div>Ничего не найдено</div>';
+  app.innerHTML = html;
+}
+
+function renderCategories() {
+  document.getElementById('tabs').style.display = 'flex';
+  let html = '<div class="cat-grid">';
+  for (let cat in CATS) {
+    const count = WORDS.filter(w => w.cat === cat).length;
+    const favCount = WORDS.filter(w => w.cat === cat && favorites[wkey(w.de, cat)]).length;
+    const { icon, color } = CATS[cat];
+    html += `
+      <div class="cat-card" onclick="openCat('${cat}')">
+        <div class="cat-icon" style="background:${color}25; color:${color}">${icon}</div>
+        <div class="cat-info">
+          <div class="cat-name">${cat}</div>
+          <div class="cat-count">${count} слов${favCount ? ' · ❤️ ' + favCount : ''}</div>
+        </div>
+        <div class="cat-arrow">›</div>
+      </div>`;
+  }
+  html += '</div>';
+  app.innerHTML = html;
+}
+
+function openCat(cat) {
+  currentMode = 'words';
+  currentCat = cat;
+  document.getElementById('tabs').style.display = 'none';
+  const { icon, color } = CATS[cat];
+  const words = WORDS.filter(w => w.cat === cat);
+  let html = `<div class="cat-header">
+    <button class="back-btn" onclick="goBack()">←</button>
+    <h2>${icon} ${cat}</h2>
+  </div>`;
+  app.innerHTML = html;
+  const tmp = document.createElement('div');
+  renderWordList(words, false);
+  app.innerHTML = html + app.innerHTML;
+}
+
+function goBack() {
+  document.getElementById('search').value = '';
+  currentMode = 'categories';
+  currentCat = null;
+  showingFavs = false;
+  document.getElementById('favToggle').classList.remove('active');
+  document.getElementById('tabs').style.display = 'flex';
+  // reset tab to first
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', i===0));
+  renderCategories();
+}
+
+function selectTab(cat, btn) {
+  document.getElementById('search').value = '';
+  showingFavs = false;
+  document.getElementById('favToggle').classList.remove('active');
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+
+  if (cat === 'Все') {
+    currentMode = 'categories';
+    renderCategories();
+  } else {
+    currentMode = 'words';
+    currentCat = cat;
+    const words = WORDS.filter(w => w.cat === cat);
+    const { icon } = CATS[cat];
+    let header = `<div class="cat-header">
+      <button class="back-btn" onclick="goBack()">←</button>
+      <h2>${icon} ${cat}</h2>
+    </div>`;
+    app.innerHTML = header;
+    const wordsHtml = getWordListHtml(words, false);
+    app.innerHTML = header + wordsHtml;
+  }
+}
+
+function getWordListHtml(words, showCat) {
+  const sorted = sortWords(words);
+  let html = '';
+  let lastLetter = '';
+  sorted.forEach(w => {
+    const letter = w.de.replace(/^(der |die |das )/, '').charAt(0).toUpperCase();
+    if (letter !== lastLetter) { html += `<div class="alpha-label">${letter}</div>`; lastLetter = letter; }
+    const key = wkey(w.de, w.cat);
+    const isFav = !!favorites[key];
+    html += `
+      <div class="word-card ${isFav ? 'fav' : ''}" id="wc-${encodeURIComponent(key)}">
+        <div class="word-left">
+          <div class="word-de">${w.de}</div>
+          <div class="word-ru">${w.ru}</div>
+          ${showCat ? `<div class="word-cat">${CATS[w.cat]?.icon||''} ${w.cat}</div>` : ''}
+        </div>
+        <button class="fav-btn" onclick="toggleFav('${w.de.replace(/'/g,"\\'")}','${w.cat}',this)">${isFav ? '❤️' : '🤍'}</button>
+      </div>`;
+  });
+  if (!html) html = '<div class="empty"><div class="icon">🔍</div>Ничего не найдено</div>';
+  return html;
+}
+
+function toggleFavView() {
+  const btn = document.getElementById('favToggle');
+  if (showingFavs) {
+    showingFavs = false;
+    btn.classList.remove('active');
+    goBack();
+    return;
+  }
+  showingFavs = true;
+  btn.classList.add('active');
+  document.getElementById('search').value = '';
+  document.getElementById('tabs').style.display = 'none';
+  const favWords = WORDS.filter(w => favorites[wkey(w.de, w.cat)]);
+  let header = `<div class="cat-header">
+    <button class="back-btn" onclick="goBack()">←</button>
+    <h2>❤️ Избранное</h2>
+  </div>`;
+  const wordsHtml = favWords.length
+    ? getWordListHtml(favWords, true)
+    : '<div class="empty"><div class="icon">🤍</div>Нажми ❤️ у любого слова</div>';
+  app.innerHTML = header + wordsHtml;
+}
+
+function toggleFav(de, cat, btn) {
+  const key = wkey(de, cat);
+  const card = btn.closest('.word-card');
+  if (favorites[key]) {
+    delete favorites[key];
+    btn.textContent = '🤍';
+    card.classList.remove('fav');
+    if (showingFavs) card.remove();
+  } else {
+    favorites[key] = true;
+    btn.textContent = '❤️';
+    card.classList.add('fav');
+  }
+  saveFavs();
+}
+
+// ════════════════════════════
+//  SEARCH
+// ════════════════════════════
+document.getElementById('search').addEventListener('input', function() {
+  const q = this.value.trim().toLowerCase();
+  if (!q) {
+    if (currentMode === 'categories') renderCategories();
+    else {
+      const words = currentCat ? WORDS.filter(w => w.cat === currentCat) : WORDS;
+      const showCat = !currentCat;
+      const { icon } = CATS[currentCat] || {};
+      const header = currentCat ? `<div class="cat-header">
+        <button class="back-btn" onclick="goBack()">←</button>
+        <h2>${icon} ${currentCat}</h2>
+      </div>` : '';
+      app.innerHTML = header + getWordListHtml(words, showCat);
+    }
+    return;
+  }
+  document.getElementById('tabs').style.display = 'none';
+  showingFavs = false;
+  const pool = currentCat ? WORDS.filter(w => w.cat === currentCat) : WORDS;
+  const matches = pool.filter(w =>
+    w.de.toLowerCase().includes(q) || w.ru.toLowerCase().includes(q)
+  );
+  app.innerHTML = getWordListHtml(matches, !currentCat);
+});
+
+// ════════════════════════════
+//  INIT
+// ════════════════════════════
+buildTabs();
+renderCategories();
+</script>
+</body>
+</html>
